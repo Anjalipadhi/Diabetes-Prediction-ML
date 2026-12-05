@@ -1,62 +1,81 @@
-# Diabetes-Prediction-ML
-Diabetes Prediction using Machine Learning and Deep Learning
 # Diabetes Prediction Using Machine Learning
 
-## Project Overview
-This project focuses on predicting diabetes using Machine Learning and Deep Learning techniques. It includes data analysis, preprocessing, feature engineering, model training, evaluation and hyperparameter tuning.
+An end-to-end academic project using the **Pima Indians Diabetes Database** (768 rows, 8 input features and the binary `Outcome` target). It includes a Jupyter notebook, a reproducible training script, saved model artifacts and a Streamlit prediction interface.
 
-## Technologies Used
-- Python
-- NumPy
-- Pandas
-- Matplotlib
-- Seaborn
-- Scikit-learn
-- TensorFlow / Keras
-- Joblib
+> **Medical disclaimer:** This project is for educational demonstration only. It is not a medical diagnosis and must not be used to make healthcare decisions.
 
-## Project Workflow
-1. Dataset Loading
-2. Data Understanding
-3. Exploratory Data Analysis (EDA)
-4. Data Preprocessing
-5. Feature Engineering
-6. Train-Test Split
-7. Feature Scaling
-8. Machine Learning Model Training
-9. MLP Model Development
-10. Hyperparameter Tuning
-11. Model Evaluation and Saving
+## Project structure
 
-## Machine Learning Models
-- Logistic Regression
-- K-Nearest Neighbors (KNN)
-- Support Vector Machine (SVM)
-- Decision Tree
-- Random Forest
-- Gradient Boosting
-- Multi-Layer Perceptron (MLP)
+```text
+Diabetes-Prediction-ML/
+├── app.py
+├── train_model.py
+├── diabetes_utils.py
+├── Lab_Assignment_01_Corrected.ipynb
+├── requirements.txt
+├── README.md
+├── .gitignore
+├── data/
+│   ├── diabetes.csv
+│   └── README.md
+└── models/
+    ├── diabetes_deployment_model.pkl
+    ├── diabetes_imputer.pkl
+    ├── diabetes_scaler.pkl
+    └── evaluation_metrics.pkl
+```
 
-## Evaluation Metrics
-- Accuracy
-- Precision
-- Recall
-- F1-Score
-- ROC-AUC
+## Dataset
 
-## Project Files
-- `Diabetes_Prediction_Analysis.ipynb` – Complete project implementation.
+The project uses the Pima Indians Diabetes dataset. The CSV is stored at `data/diabetes.csv`. The dataset has 768 observations, eight predictors and the `Outcome` target column.
 
-## How to Run
-1. Download or clone this repository.
-2. Open the notebook using Google Colab or Jupyter Notebook.
-3. Install the required Python libraries.
-4. Download and provide the required diabetes dataset.
-5. Run the notebook cells sequentially.
+## Preprocessing and feature engineering
 
-## Objective
-To explore and compare machine learning and deep learning models for diabetes prediction using health-related indicators.
+- Treat zero values in Glucose, BloodPressure, SkinThickness, Insulin and BMI as missing.
+- Split into training and test sets (80/20, stratified, `random_state=42`).
+- Fit median imputation on training data only.
+- Create six engineered features: AgeGroup, BMICategory, GlucoseCategory, Glucose_BMI_Interaction, Log_Insulin and Log_DPF.
+- Fit StandardScaler on training data only.
+- Train a Gradient Boosting classifier for the Streamlit deployment. The notebook retains the MLP experiments and model comparisons.
 
----
-**Project Type:** Machine Learning / Deep Learning  
-**Language:** Python
+## Run locally
+
+Python 3.10+ is recommended.
+
+```bash
+python -m venv .venv
+# Windows:
+.venv\\Scripts\\activate
+# macOS/Linux:
+source .venv/bin/activate
+
+pip install -r requirements.txt
+python train_model.py
+streamlit run app.py
+```
+
+The training script saves four files in `models/`: the trained classifier, fitted imputer, fitted scaler and held-out evaluation metrics. If you change the dataset or training code, rerun `python train_model.py` and commit the newly generated model files.
+
+## Deploy on Streamlit Community Cloud
+
+1. Push the project files, including the four generated files in `models/`, to GitHub.
+2. Visit https://share.streamlit.io/ and sign in with GitHub.
+3. Choose **Create app**, select this repository and the `main` branch.
+4. Set the main file path to `app.py`, then deploy.
+5. Streamlit installs dependencies from `requirements.txt`.
+
+Do not commit private credentials or identifiable patient data.
+
+## Evaluation from this training run
+
+The model was evaluated on a stratified 20% held-out test split. The exact results from the generated `models/evaluation_metrics.pkl` are:
+
+| Metric | Score |
+|---|---:|
+| Accuracy | 0.7208 |
+| Precision | 0.6122 |
+| Recall | 0.5556 |
+| F1-score | 0.5825 |
+| ROC-AUC | 0.8167 |
+
+These scores describe this particular train/test split and are not a guarantee of performance on other populations or clinical use.
